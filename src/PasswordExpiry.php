@@ -7,6 +7,7 @@ use Beliven\PasswordExpiry\Events\PasswordExpiring;
 use Beliven\PasswordExpiry\Models\PasswordChangelog;
 use Illuminate\Database\Eloquent\Model;
 use Illuminate\Support\Facades\DB;
+use Illuminate\Support\Facades\Hash;
 use Illuminate\Support\Str;
 
 class PasswordExpiry
@@ -65,10 +66,11 @@ class PasswordExpiry
 
             $id = $model->getAttribute('id');
 
+            // A raw value would make Hash::check() throw when the hasher verifies the algorithm (the default).
             DB::table($model->getTable())
                 ->where('id', $id)
                 ->update([
-                    'password' => Str::random(),
+                    'password' => Hash::make(Str::random(32)),
                 ]);
 
             $passwordChangelog->delete();
