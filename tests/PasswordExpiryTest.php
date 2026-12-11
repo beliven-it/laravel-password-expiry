@@ -225,8 +225,27 @@ describe('Password Expiry Methods', function () {
         expect($passwordChangelog)->toBeNull();
 
         $model->refresh();
-        expect(Hash::isHashed($model->password))->toBeFalse();
+        expect(Hash::check('password', $model->password))->toBeFalse();
     });
+
+    it('replaces an expired password with a hash nobody can match', function (string $driver) {
+        config()->set('hashing.driver', $driver);
+
+        $model = new TestModelWithTrait;
+        $model->id = 1;
+        $model->password = Hash::make('password');
+        $model->save();
+
+        $passwordChangelog = PasswordChangelog::byModel($model)->first();
+        $passwordChangelog->expires_at = now()->subDays(1);
+        $passwordChangelog->save();
+
+        $this->passwordExpiry->checkPasswords();
+
+        $model->refresh();
+        expect(Hash::info($model->password)['algoName'])->toBe($driver)
+            ->and(Hash::check('password', $model->password))->toBeFalse();
+    })->with(['bcrypt', 'argon2id']);
 
     it('should not clear a password if not expired', function () {
         $model = new TestModelWithTrait;
