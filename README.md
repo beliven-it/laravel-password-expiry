@@ -15,6 +15,11 @@
 
 A simple and customizable package that adds password expiration functionality to your Laravel applications, enhancing user security with regular password rotation
 
+## Requirements
+
+- PHP 8.3 or later
+- Laravel 12 or 13
+
 ## Installation
 
 You can install the package via composer:
