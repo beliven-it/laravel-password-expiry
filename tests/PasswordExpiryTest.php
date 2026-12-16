@@ -255,7 +255,7 @@ describe('Password Expiry Methods', function () {
         $dates = [
             now()->addDays(config('password-expiry.days_to_notify_expiration')),
             now()->addDays(config('password-expiry.days_to_notify_expiration')),
-            now(),
+            now()->addMinute(),
         ];
 
         foreach ($dates as $index => $date) {
